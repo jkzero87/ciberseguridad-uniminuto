@@ -44,16 +44,64 @@ código: de una solución funcional pero acoplada, a una modular y
 profesional. Ambas producen exactamente la misma salida y los mismos
 resultados criptográficos.
 
-### Requisitos
-python >= 3.12
+### Cómo correrlo
 
-cryptography
-
-### Ejecución
+Requiere Python 3.12 o superior y la librería `cryptography`:
 
 ```bash
+cd 01-criptografia-statesafe
 uv venv
 source .venv/bin/activate
 uv pip install cryptography
 python integridad_statesafe_v2.py
 ```
+
+---
+
+## 02 — Login seguro con validación, consulta parametrizada y JWT
+
+Servidor de login en Node.js (Express 5 + MySQL) en `02-validacion-login/jwt-auth/`.
+
+- **Validación de entrada** con `express-validator` sobre `usuario` y `password`
+  antes de tocar la base de datos.
+- **Consulta parametrizada** (`SELECT * FROM usuarios WHERE usuario = ?`), que
+  evita la inyección SQL.
+- **Contraseñas con bcrypt**: `registerUser.js` crea un usuario de prueba con el
+  hash (10 rondas) y el login compara con `bcrypt.compare`.
+- **JWT**: un login correcto devuelve un token firmado que expira en 1 hora;
+  `GET /api/perfil` solo responde con un token válido.
+- `index.html` es el formulario de login que consume la API.
+
+Para correrlo hace falta un MySQL local con la base `biblioteca` y la tabla
+`usuarios` (`usuario`, `password`):
+
+```bash
+cd 02-validacion-login/jwt-auth
+npm install
+node registerUser.js   # crea el usuario de prueba
+npm run dev            # servidor en http://localhost:3001
+```
+
+La clave para firmar los JWT está en el código por tratarse de un ejercicio;
+como dice el comentario en `app.js`, en producción debe venir de una variable
+de entorno.
+
+---
+
+## 04 — Hashing unidireccional de contraseñas con bcrypt (caso Trustworthy Bank)
+
+`04-hashing-trustworthy/hashing_passwords.py` muestra el flujo completo de
+almacenar y verificar una contraseña:
+
+- `registrar()` genera una sal aleatoria con `bcrypt.gensalt(rounds=12)`
+  (2^12 iteraciones) y devuelve el hash que se guardaría.
+- `verificar()` compara una contraseña con el hash usando `bcrypt.checkpw`.
+- Al ejecutarlo imprime el hash y el resultado de un login correcto y uno
+  incorrecto.
+
+```bash
+pip install bcrypt
+python 04-hashing-trustworthy/hashing_passwords.py
+```
+
+La actividad 03 no está en este repositorio.
